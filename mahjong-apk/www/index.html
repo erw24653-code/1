@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1411">
+  <title>麻将助手 Pro</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1411;--card:#14221d;--sub:#0e1915;--line:#1d6a50;--text:#f1f5f9;--muted:#a7f3d0;--green:#10b981;--gold:#f59e0b}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+    main{max-width:672px;margin:auto;padding:16px 12px 32px;display:flex;flex-direction:column;gap:14px}
+    header{display:flex;justify-content:space-between;align-items:center;padding:0 4px}
+    h1{margin:0;font-size:20px} h2{margin:0;font-size:16px}
+    .sub{margin:3px 0 0;font-size:12px;color:#86bfa9}.badge{padding:4px 9px;border:1px solid #258864;border-radius:999px;color:#a7f3d0;font-size:12px}
+    .card{background:var(--card);border:1px solid #206248;border-radius:16px;padding:16px}
+    .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .desc{margin:0 0 10px;color:#86bfa9;font-size:12px;line-height:1.5}
+    button,label.file{border:0;border-radius:10px;padding:9px 12px;font:600 13px inherit;color:white;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+    button:disabled{opacity:.4}.green{background:#059669}.slate{background:#334155}.amber{background:#a35408}.rose{background:#8f1d3b}
+    .row{display:flex;gap:8px;flex-wrap:wrap}.grow{flex:1}.mini{padding:4px 8px;font-size:12px;background:#063e30;color:#6ee7b7;border:1px solid #206248}
+    .box{background:var(--sub);border:1px solid #206248;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+    .boxhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;color:#86bfa9}
+    .tiles{display:flex;flex-wrap:wrap;gap:6px;min-height:38px;align-items:center}.tile{background:linear-gradient(#fffdf7,#eee7d2);color:#18221d;border:1px solid #c9c1a7;box-shadow:0 3px #9f967b;border-radius:8px;user-select:none}
+    .handtile{padding:4px 6px;font-size:26px}.seentile{background:#dbe3ea;color:#334155;border-color:#94a3b8;padding:3px 5px;font-size:20px}
+    .pads{display:grid;gap:4px;grid-template-columns:repeat(9,1fr)}.pads.honor{grid-template-columns:repeat(7,1fr);gap:6px}
+    .padgroup{margin-top:9px}.padlabel{font-size:12px;color:#86bfa9;margin-bottom:6px}
+    .pad{padding:5px 0;display:flex;flex-direction:column;align-items:center;min-width:0}.face{font-size:24px}.count{font-size:10px;margin-top:3px;background:#0f172a;color:#e2e8f0;border-radius:999px;padding:2px 4px}
+    .mode{display:flex;padding:3px;border-radius:10px;background:#022c22;border:1px solid #206248}.mode button{padding:6px 8px;background:transparent;color:#86bfa9}.mode .active{background:#059669;color:white}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--sub);border:1px solid #206248;border-radius:12px;text-align:center;padding:10px 4px}.stat small{color:#86bfa9}.val{font-size:19px;font-weight:800;margin-top:4px;color:#34d399}
+    #result{line-height:1.6;font-size:13px}.panel{background:#10281f;border:1px solid #206248;border-radius:12px;padding:12px}.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+    .chip{display:inline-flex;gap:3px;align-items:center;background:#0e1915;border:1px solid #206248;border-radius:8px;padding:4px 7px;font-size:16px}.chip b{font-size:11px;color:#fcd34d}
+    .option{margin-top:8px;padding:10px;border:1px solid #206248;border-radius:12px;background:#0e1915}.option.best{border-color:#10b981;background:#123828}.otop{display:flex;justify-content:space-between;align-items:center}.rank{background:#334155;border-radius:6px;padding:2px 7px;font-size:11px}.best .rank{background:#059669}
+    video,img.preview{width:100%;max-height:280px;object-fit:contain;background:black;border-radius:12px;border:1px solid #206248;margin-bottom:10px}.hidden{display:none!important}.status{margin-top:10px;padding:8px 12px;border:1px solid #206248;border-radius:10px;background:#10281f;color:#86bfa9;font-size:12px}
+    footer{text-align:center;color:#668d7e;font-size:11px}
+  </style>
+</head>
+<body>
+<main>
+  <header><div><h1>🀄 麻将助手 Pro</h1><p class="sub">精确向听算法 · 14张何切推荐 · 纯离线版</p></div><span class="badge">Offline 2.1</span></header>
+  <section class="card">
+    <div class="head"><h2>① 牌局照片采集</h2><button id="toggle" class="mini">收起/展开</button></div>
+    <div id="scan">
+      <p class="desc">支持调用摄像头拍照或从相册载入牌局照片。完全离线运行，不上传图片。</p>
+      <video id="video" autoplay playsinline class="hidden"></video><img id="preview" class="preview hidden" alt="牌局预览">
+      <div class="row"><button id="cam" class="green">打开摄像头</button><button id="snap" class="slate" disabled>拍照保存</button><button id="stop" class="slate" disabled>关闭摄像头</button><label class="file mini">选择照片<input id="file" type="file" accept="image/*" capture="environment" hidden></label></div>
+      <div id="scanStatus" class="status">等待拍摄或选择图片。</div>
+    </div>
+  </section>
+  <section class="card">
+    <div class="head"><h2>② 录入与校对</h2><div class="mode"><button id="modeHand" class="active">我的手牌</button><button id="modeSeen">已见牌</button></div></div>
+    <div class="box"><div class="boxhead"><span>我的手牌（点击删除） <b id="handCount">0/14</b></span><button id="sort" class="mini">自动理牌</button></div><div id="hand" class="tiles"></div></div>
+    <div class="box"><div class="boxhead"><span>已见牌（扣除进张） <b id="seenCount">0</b></span><button id="clearSeen" class="mini">清空已见牌</button></div><div id="seen" class="tiles"></div></div>
+    <div class="row" style="margin-bottom:12px"><button id="analyze" class="green grow">开始分析</button><button id="undo" class="slate">撤销</button><button id="random" class="amber">随机14张</button><button id="clear" class="rose">清空</button></div>
+    <div id="pads"></div>
+  </section>
+  <section class="card">
+    <div class="head"><h2>③ 智能分析结果</h2><span id="modeTag" class="badge">等待输入</span></div>
+    <div class="stats"><div class="stat"><small>当前向听数</small><div id="shanten" class="val">—</div></div><div class="stat"><small>最佳有效牌</small><div id="ukeire" class="val">—</div></div><div class="stat"><small>手牌 / 已见</small><div id="counts" class="val">0 / 0</div></div></div>
+    <div id="breakdown" class="stats hidden" style="margin-top:8px"><div class="stat"><small>标准型</small><div id="bs" class="val">—</div></div><div class="stat"><small>七对子</small><div id="bc" class="val">—</div></div><div class="stat"><small>国士无双</small><div id="bk" class="val">—</div></div></div>
+    <div id="result" style="margin-top:10px">录入 <b>13张</b> 可查看听牌与进张；录入 <b>14张</b> 可查看何切推荐。</div>
+  </section>
+  <footer>离线单文件版 · 每种牌按 4 张模型计算，并扣除手牌与已见牌</footer>
+</main>
+<script>
+(()=>{
+const F=['🀇','🀈','🀉','🀊','🀋','🀌','🀍','🀎','🀏','🀙','🀚','🀛','🀜','🀝','🀞','🀟','🀠','🀡','🀐','🀑','🀒','🀓','🀔','🀕','🀖','🀗','🀘','🀀','🀁','🀂','🀃','🀄','🀅','🀆'];
+const N=['一万','二万','三万','四万','五万','六万','七万','八万','九万','一筒','二筒','三筒','四筒','五筒','六筒','七筒','八筒','九筒','一索','二索','三索','四索','五索','六索','七索','八索','九索','东','南','西','北','中','发','白'];
+const OR=[0,8,9,17,18,26,27,28,29,30,31,32,33];let hand=[],seen=[],mode='hand',hist=[],stream=null;
+const $=id=>document.getElementById(id),counts=a=>{let c=Array(34).fill(0);a.forEach(i=>c[i]++);return c};
+function history(){hist.push({h:[...hand],s:[...seen]});if(hist.length>40)hist.shift()}
+function standard(c){let b=8,x=c.slice();function ta(i,m,t,p){let u=Math.min(t,4-m),cur=8-2*m-u-(p?1:0);b=Math.min(b,cur);if(m+t>=4)return;while(i<34&&!x[i])i++;if(i>=34)return;if(!p&&x[i]>=2){x[i]-=2;ta(i,m,t,true);x[i]+=2}if(x[i]>=2){x[i]-=2;ta(i,m,t+1,p);x[i]+=2}if(i<27&&i%9<=7&&x[i+1]){x[i]--;x[i+1]--;ta(i,m,t+1,p);x[i]++;x[i+1]++}if(i<27&&i%9<=6&&x[i+2]){x[i]--;x[i+2]--;ta(i,m,t+1,p);x[i]++;x[i+2]++}ta(i+1,m,t,p)}
+function men(i,m){while(i<34&&!x[i])i++;if(i>=34){ta(0,m,0,false);return}if(x[i]>=3){x[i]-=3;men(i,m+1);x[i]+=3}if(i<27&&i%9<=6&&x[i+1]>0&&x[i+2]>0){x[i]--;x[i+1]--;x[i+2]--;men(i,m+1);x[i]++;x[i+1]++;x[i+2]++}men(i+1,m)}men(0,0);return b}
+function chi(c){let p=0,k=0;c.forEach(v=>{if(v>0)k++;if(v>=2)p++});return 6-p+Math.max(0,7-k)}
+function kok(c){let k=0,p=false;OR.forEach(i=>{if(c[i])k++;if(c[i]>=2)p=true});return 13-k-(p?1:0)}
+function sh(c){let s=standard(c),ch=chi(c),ko=kok(c);return{standard:s,chi:ch,kok:ko,min:Math.min(s,ch,ko)}}
+function txt(s){return s<0?'和牌!':s===0?'听牌':s+' 向听'}
+function ukeire(h,seen){let base=sh(h).min,e=[],total=0;for(let i=0;i<34;i++){let used=h[i]+seen[i];if(used>=4)continue;h[i]++;let next=sh(h).min;h[i]--;if(next<base){let rem=4-used;e.push({tile:i,remain:rem});total+=rem}}return{base,effective:e,total}}
+function add(i){let hc=counts(hand)[i],sc=counts(seen)[i];if(hc+sc>=4)return alert(N[i]+' 已达到 4 张上限');if(mode==='hand'&&hand.length>=14)return alert('手牌最多 14 张');history();(mode==='hand'?hand:seen).push(i);render()}
+function render(){
+ let hc=counts(hand),sc=counts(seen);
+ $('hand').innerHTML=hand.length?'':'<span style="font-size:12px;opacity:.45">请点击下方牌面录入（13或14张）</span>';
+ hand.forEach((i,x)=>{let b=document.createElement('button');b.className='tile handtile';b.textContent=F[i];b.onclick=()=>{history();hand.splice(x,1);render()};$('hand').appendChild(b)});
+ $('seen').innerHTML=seen.length?'':'<span style="font-size:12px;opacity:.45">暂无已见牌</span>';
+ seen.forEach((i,x)=>{let b=document.createElement('button');b.className='seentile tile';b.textContent=F[i];b.onclick=()=>{history();seen.splice(x,1);render()};$('seen').appendChild(b)});
+ $('handCount').textContent=' '+hand.length+'/14';$('seenCount').textContent=' '+seen.length;$('counts').textContent=hand.length+' / '+seen.length;
+ $('pads').innerHTML='';
+ [[0,9,'万子'],[9,18,'筒子'],[18,27,'索子'],[27,34,'字牌']].forEach(([a,b,label])=>{let g=document.createElement('div');g.className='padgroup';g.innerHTML='<div class="padlabel">'+label+'</div>';let p=document.createElement('div');p.className='pads'+(b===34?' honor':'');for(let i=a;i<b;i++){let used=hc[i]+sc[i],rem=4-used,q=document.createElement('button');q.className='tile pad';q.disabled=used>=4||(mode==='hand'&&hand.length>=14);q.innerHTML='<span class="face">'+F[i]+'</span><span class="count">'+rem+'</span>';q.title=N[i];q.onclick=()=>add(i);p.appendChild(q)}g.appendChild(p);$('pads').appendChild(g)});
+}
+function analyze(){
+ if(hand.length!==13&&hand.length!==14){$('result').innerHTML='<div class="panel">请录入 <b>13张</b>（进张）或 <b>14张</b>（何切）。</div>';return}
+ let hc=counts(hand),sc=counts(seen),all=sh(hc);$('breakdown').classList.remove('hidden');$('bs').textContent=txt(all.standard);$('bc').textContent=txt(all.chi);$('bk').textContent=txt(all.kok);
+ if(hand.length===13){$('modeTag').textContent='13张 · 进张分析';let u=ukeire(hc,sc);$('shanten').textContent=txt(u.base);$('ukeire').textContent=u.total+' 张';let chips=u.effective.map(e=>'<span class="chip">'+F[e.tile]+'<b>×'+e.remain+'</b></span>').join('');$('result').innerHTML='<div class="panel">状态：<b>'+txt(u.base)+'</b>，有效牌 <b>'+u.total+'</b> 张。<div class="chips">'+(chips||'暂无有效牌')+'</div></div>'}
+ else{$('modeTag').textContent='14张 · 何切推荐';if(all.min<0){$('shanten').textContent='和牌!';$('ukeire').textContent='—';$('result').innerHTML='<div class="panel">🎉 当前已处于和牌状态！</div>';return}let opts=[],unique=[...new Set(hand)].sort((a,b)=>a-b);unique.forEach(d=>{hc[d]--;let ss=counts(seen);ss[d]++;let u=ukeire(hc,ss);hc[d]++;opts.push({d,...u})});opts.sort((a,b)=>a.base-b.base||b.total-a.total);$('shanten').textContent=txt(opts[0].base);$('ukeire').textContent=opts[0].total+' 张';$('result').innerHTML=opts.slice(0,8).map((o,i)=>{let chips=o.effective.map(e=>'<span class="chip">'+F[e.tile]+'<b>'+e.remain+'</b></span>').join('');return'<div class="option '+(i===0?'best':'')+'"><div class="otop"><div><span class="rank">'+(i===0?'推荐':'#'+(i+1))+'</span> 打 <b>'+F[o.d]+'</b> '+N[o.d]+'</div><div><b>'+txt(o.base)+'</b> / '+o.total+'张</div></div><div class="chips">'+(chips||'无有效进张')+'</div></div>'}).join('')}
+}
+$('modeHand').onclick=()=>{mode='hand';$('modeHand').className='active';$('modeSeen').className='';render()};
+$('modeSeen').onclick=()=>{mode='seen';$('modeSeen').className='active';$('modeHand').className='';render()};
+$('sort').onclick=()=>{if(hand.length){history();hand.sort((a,b)=>a-b);render()}};
+$('undo').onclick=()=>{if(hist.length){let p=hist.pop();hand=p.h;seen=p.s;render()}};
+$('clear').onclick=()=>{if(hand.length){history();hand=[];render();$('modeTag').textContent='等待输入';$('breakdown').classList.add('hidden');$('result').textContent='已清空手牌。'}};
+$('clearSeen').onclick=()=>{if(seen.length){history();seen=[];render()}};
+$('random').onclick=()=>{history();let deck=[];for(let i=0;i<34;i++)for(let k=0;k<4;k++)deck.push(i);for(let i=deck.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}hand=deck.slice(0,14).sort((a,b)=>a-b);render();analyze()};
+$('analyze').onclick=analyze;$('toggle').onclick=()=>$('scan').classList.toggle('hidden');
+$('cam').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});$('video').srcObject=stream;$('video').classList.remove('hidden');$('cam').disabled=true;$('snap').disabled=false;$('stop').disabled=false;$('scanStatus').textContent='摄像头已开启，请对准牌局。'}catch(e){$('scanStatus').textContent='无法打开摄像头：请检查浏览器权限。'}};
+$('stop').onclick=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('video').classList.add('hidden');$('cam').disabled=false;$('snap').disabled=true;$('stop').disabled=true;$('scanStatus').textContent='摄像头已关闭。'};
+$('snap').onclick=()=>{let v=$('video'),c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);$('preview').src=c.toDataURL('image/jpeg',.9);$('preview').classList.remove('hidden');$('scanStatus').textContent='已拍摄照片并显示预览。'};
+$('file').onchange=e=>{let f=e.target.files[0];if(f){$('preview').src=URL.createObjectURL(f);$('preview').classList.remove('hidden');$('scanStatus').textContent='已载入图片：'+f.name}};
+render();
+})();
+</script>
+</body>
+</html>
