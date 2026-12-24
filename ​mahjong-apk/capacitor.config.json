@@ -1,0 +1,8 @@
+{
+"appId": "com.mahjong.assistantpro",
+"appName": "麻将助手 Pro",
+"webDir": "www",
+"server": {
+"androidScheme": "https"
+}
+}
